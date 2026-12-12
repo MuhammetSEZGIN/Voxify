@@ -26,9 +26,42 @@
 
 ## Mikroservis Yapısı
 
-Proje 5 ana mikroservisten oluşmaktadır:
+Proje 8 ana mikroservisten ve 1 paylaşılan kütüphaneden oluşmaktadır:
 
-### 1. **IdentityService** (Port: 5158)
+### 1. **ApiGateway** (Port: 5000)
+**Sorumluluklar:**
+- Tüm mikroservislere tek giriş noktası
+- Routing ve load balancing
+- Request/Response dönüşümleri
+- Swagger UI aggregation
+
+**Temel Özellikler:**
+- Ocelot API Gateway kullanımı
+- Dinamik routing konfigürasyonu
+- Request transformation ve dönüşümleri
+
+**Ocelot Configuration:**
+- `/identity/*` → IdentityService
+- `/auth/*` → AuthenticationService
+- `/message/*` → MessageService
+- `/clan/*`, `/channel/*`, `/role/*`, `/voiceChannel/*`, `/clanMembership/*` → ClanService
+- `/presence/*` → PresenceService
+- `/voice/*` → VoiceService
+- `/version/*` → VersionControlService
+
+### 2. **AuthenticationService** (Port: 8080)
+**Teknoloji:** Java / Maven
+
+**Sorumluluklar:**
+- OAuth2 / OpenID Connect desteği
+- Token validasyon ve verifikasyon
+- Alternatif kimlik doğrulama mekanizması
+
+**Temel Özellikler:**
+- REST API ile token işlemleri
+- User information endpoint'leri
+
+### 3. **IdentityService** (Port: 5158)
 **Sorumluluklar:**
 - Kullanıcı kaydı ve kimlik doğrulama
 - JWT token üretimi ve yönetimi
@@ -46,7 +79,7 @@ Proje 5 ana mikroservisten oluşmaktadır:
 - `/api/User` - Kullanıcı CRUD operasyonları
 - `/api/Role` - Rol yönetimi
 
-### 2. **ClanService** (Port: 5074)
+### 4. **ClanService** (Port: 5074)
 **Sorumluluklar:**
 - Clan (sunucu/topluluk) yönetimi
 - Kanal (text ve voice) yönetimi
@@ -69,7 +102,7 @@ Proje 5 ana mikroservisten oluşmaktadır:
 - `/api/ClanMembership` - Üyelik yönetimi
 - `/api/Role` - Clan rolleri yönetimi
 
-### 3. **MessageService** (Port: 5107)
+### 5. **MessageService** (Port: 5107)
 **Sorumluluklar:**
 - Mesaj gönderme ve saklama
 - Gerçek zamanlı mesajlaşma (SignalR Hub)
@@ -84,6 +117,7 @@ Proje 5 ana mikroservisten oluşmaktadır:
 - Background task queue ile asenkron işlemler
 - Health checks
 - CORS desteği
+- MongoDB entegrasyonu (MessageService klasörü içinde)
 
 **API Endpoints:**
 - `/api/Message` - Mesaj CRUD işlemleri
@@ -95,40 +129,76 @@ Proje 5 ana mikroservisten oluşmaktadır:
 - `LeaveChannel()` - Kanaldan ayrıl
 - `ReceiveMessage` (client event) - Mesaj al
 
-### 4. **VoiceService** (Port: 5044)
+### 6. **PresenceService**
 **Sorumluluklar:**
-- Sesli iletişim yönetimi (geliştirilme aşamasında)
+- Kullanıcı online/offline durumu takibi
+- Session yönetimi
+- Clan etkinlik senkronizasyonu
+- Real-time presence güncellemeleri
+
+**Temel Özellikler:**
+- SignalR ile real-time status updates
+- RabbitMQ events dinleme
+- User activity tracking
+
+### 7. **VoiceService** (Port: 5044)
+**Teknoloji:** Node.js / TypeScript (Geliştirilme Aşamasında)
+
+**Sorumluluklar:**
+- Sesli iletişim yönetimi
 - Voice channel connection yönetimi
+- LiveKit entegrasyonu
 
-**Not:** Bu servis henüz temel yapıdadır ve geliştirilmeye devam etmektedir.
+**Temel Özellikler:**
+- WebRTC desteği
+- Voice session management
+- Real-time audio streaming
 
-### 5. **ApiGateway** (Port: 5000)
+**Not:** Bu servis henüz geliştirilme aşamasındadır. LiveKit entegrasyonu ve temel voice channel yönetimi yapılmaktadır.
+
+### 8. **VersionControlService**
 **Sorumluluklar:**
-- Tüm mikroservislere tek giriş noktası
-- Routing ve load balancing
-- Request/Response dönüşümleri
-- Swagger UI aggregation
+- Uygulama versiyon yönetimi
+- Deployment takibi ve rollback desteği
+- API versioning koordinasyonu
 
-**Ocelot Configuration:**
-- `/identity/*` → IdentityService
-- `/message/*` → MessageService
-- `/clan/*`, `/channel/*`, `/role/*`, `/voiceChannel/*`, `/clanMembership/*` → ClanService
-- `/voice/*` → VoiceService
+**Temel Özellikler:**
+- Version tracking ve management
+- API versioning support
+- Deployment history logging
+
+### 9. **Shared.Contracts** (Paylaşılan Kütüphane)
+**Sorumluluklar:**
+- Tüm servisler arasında kullanılan ortak DTOs
+- Paylaşılan interfaces ve base classes
+- Ortak Enum ve Constants
+
+**Temel Özellikler:**
+- Type-safe inter-service communication
+- Veri tutarlılığı garantisi
+- Kod tekrarının azaltılması
 
 ## Veritabanı Mimarisi
 
-Her mikroservis kendi bağımsız PostgreSQL veritabanını kullanır (Database per Service pattern):
+Proje "Database per Service" pattern'ini takip ederek, her mikroservis kendi bağımsız veritabanını kullanır:
 
-1. **identityservicedb** - Kullanıcılar ve kimlik bilgileri
-2. **clanservicedb** - Clan'lar, kanallar, üyelikler
-3. **messageservicedb** - Mesajlar ve mesaj geçmişi
-4. **voiceservicedb** - Voice channel bilgileri
+**PostgreSQL Veritabanları:**
+1. **identityservicedb** - Kullanıcılar, kimlik bilgileri ve roller
+2. **clanservicedb** - Clan'lar, kanallar, üyelikler ve izinler
+3. **presenceservicedb** - Kullanıcı presence ve session bilgileri
+4. **versioncontrolservicedb** - Versiyon ve deployment tracking
+
+**MongoDB:**
+- **MessageService** MongoDB kullanır - Mesaj depolama ve geçmiş yönetimi için flexible schema avantajlarından yararlanır
+
+**Java AuthenticationService:**
+- Kendi veritabanı yönetimi (OAuth2/OpenID Connect state)
 
 ### Entity Framework Migrations
-Her servis kendi migration'larını yönetir, bu sayede:
-- Bağımsız deployment mümkündür
-- Schema değişiklikleri izole edilmiştir
-- Version control ile takip edilir
+.NET servisleri Entity Framework Core migrations kullanır:
+- Her servis kendi migration'larını yönetir
+- Bağımsız deployment ve schema evolution
+- Version control ile takip edilen migration history
 
 ## Event-Driven Architecture (RabbitMQ)
 
@@ -238,12 +308,13 @@ Proje ölçeklenebilir olacak şekilde tasarlanmıştır:
 ## API Dokümantasyonu
 
 Her servis kendi Swagger UI'ına sahiptir:
+- ApiGateway: `http://localhost:5000/swagger`
+- AuthenticationService: `http://localhost:8080/swagger` (Java)
 - IdentityService: `http://localhost:5158/swagger`
 - ClanService: `http://localhost:5074/swagger`
 - MessageService: `http://localhost:5107/swagger`
-- VoiceService: `http://localhost:5044/swagger`
-
-API Gateway üzerinden: `http://localhost:5000/swagger`
+- PresenceService: Swagger UI'ı (Port belirlenmiş)
+- VoiceService: `http://localhost:5044/swagger` (Node.js)
 
 ## Rate Limiting
 
@@ -288,16 +359,25 @@ dotnet test ClanService/ClanServiceTests/UnitTests/UnitTests.csproj
 
 ```
 Sesver/
-├── ApiGateway/              # Ocelot API Gateway
-├── IdentityService/         # Kimlik doğrulama servisi
-├── ClanService/             # Clan ve kanal yönetimi
-│   ├── ClanService/         # Ana servis
-│   └── ClanServiceTests/    # Unit testler
-├── MessageService/          # Mesajlaşma servisi (SignalR)
-├── VoiceService/            # Voice servisi (in progress)
-├── postgres-init/           # DB initialization scripts
-├── docker-compose.yml       # Container orchestration
-└── Sesver.sln              # Solution file
+├── ApiGateway/                  # Ocelot API Gateway (.NET)
+├── AuthenticationService/       # OAuth2/OpenID Connect (Java/Maven)
+├── IdentityService/             # Kullanıcı ve JWT yönetimi (.NET)
+│   └── IdentityServiceTests/    # Unit testler
+├── ClanService/                 # Clan ve kanal yönetimi (.NET)
+│   ├── ClanService/             # Ana servis
+│   └── ClanServiceTest/         # Unit testler
+├── MessageService/              # Real-time mesajlaşma (SignalR + MongoDB)
+├── PresenceService/             # Online/offline tracking (.NET)
+├── VoiceService/                # Voice & WebRTC (Node.js/TypeScript - in progress)
+├── VersionControlService/       # Versiyon ve deployment yönetimi (.NET)
+├── Shared.Contracts/            # Paylaşılan DTOs ve interfaces (.NET)
+├── postgres-init/               # PostgreSQL initialization scripts
+├── nginx/                       # Nginx reverse proxy configuration
+├── livekit.yaml                 # LiveKit konfigürasyonu
+├── docker-compose.yml           # Container orchestration
+├── keybindings.json             # VS Code keybindings
+├── Sesver.sln                   # Solution file
+└── README.md / PROJE_TANITIMI.md # Dokümantasyon
 ```
 
 ## Gelecek Geliştirmeler

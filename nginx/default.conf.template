@@ -1,16 +1,14 @@
 # API sunucusu.
 #
-# Kalici adres: app.${SERVER_DOMAIN}
-# Gecis adresi: ${SERVER_DOMAIN} — 1.4.0 ve oncesi masaustu istemciler tum
-#   isteklerini (guncelleme dahil) hala kok alan adina atiyor. Bu blok
-#   kaldirilirsa o istemciler guncelleme bile alamaz. Kullanicilar 1.4.1'e
-#   gectikten ve web uygulamasi Netlify'a tasindiktan sonra kaldirilabilir;
-#   o noktada Netlify tarafinda /update/* -> app.${SERVER_DOMAIN} yonlendirmesi
-#   birakmak eski istemcilerin guncellenmesini surdurur.
+# Adres: app.${SERVER_DOMAIN}
+# Kok alan adi (${SERVER_DOMAIN}, www) Netlify'da barindirilir ve sertifikasini
+# Netlify yonetir; bu sunucuda sertifika/server blogu yoktur. Eski (<=1.4.0)
+# masaustu istemcilerin guncelleme alabilmesi icin Netlify tarafinda
+# /update/* -> app.${SERVER_DOMAIN} yonlendirmesi birakilmalidir.
 
 server {
     listen 80;
-    server_name app.${SERVER_DOMAIN} ${SERVER_DOMAIN} www.${SERVER_DOMAIN};
+    server_name app.${SERVER_DOMAIN};
 
     # Let's Encrypt challenge
     location /.well-known/acme-challenge/ {
@@ -33,32 +31,6 @@ server {
     # nginx dogrudan live/'i okusaydi sertifika alinmadan hic baslayamazdi.
     ssl_certificate     /etc/letsencrypt/active/app.${SERVER_DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/active/app.${SERVER_DOMAIN}/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-
-    include /etc/nginx/includes/api-locations.conf;
-
-    # Security headers
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-XSS-Protection "1; mode=block" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-
-    # Gzip compression
-    gzip on;
-    gzip_types text/plain application/json application/javascript text/css;
-    gzip_min_length 256;
-
-    client_max_body_size 10M;
-}
-
-# ── Gecis: <domain> ve www.<domain> — eski istemciler icin ──
-server {
-    listen 443 ssl;
-    server_name ${SERVER_DOMAIN} www.${SERVER_DOMAIN};
-
-    ssl_certificate     /etc/letsencrypt/live/${SERVER_DOMAIN}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${SERVER_DOMAIN}/privkey.pem;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         HIGH:!aNULL:!MD5;
 

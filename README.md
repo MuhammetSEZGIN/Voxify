@@ -30,10 +30,61 @@ Voxify is a Discord-like real-time communication platform built with a **Microse
 The system is designed with independent microservices communicating over an API Gateway for synchronous requests and a Message Broker (RabbitMQ) for asynchronous events (e.g., propagating clan/channel deletion to presence/voice services).
 
 ### Services
-* **Identity Service:** Manages users, JWT generation, and RBAC.
-* **Message Service:** Handles text messages via SignalR.
-* **Presence Service:** Tracks user online/offline status and manages clan activities.
-* **Voice / Clan Service:** Manages rooms, LiveKit tokens, and voice channel logic.
+
+#### Core Services
+
+1. **ApiGateway** (Port: 5000) | *C# / .NET*
+   - Single entry point for all microservices
+   - Ocelot API gateway for routing and load balancing
+   - Request/response transformation and aggregation
+
+2. **AuthenticationService** (Port: 8080) | *Java / Maven*
+   - Alternative authentication service implementation
+   - Token validation and user verification
+
+3. **IdentityService** (Port: 5158) | *C# / .NET*
+   - User registration and authentication
+   - JWT token generation and management
+   - Role-Based Access Control (RBAC)
+   - User profile management
+   - Publishes user lifecycle events to RabbitMQ
+
+4. **ClanService** (Port: 5074) | *C# / .NET*
+   - Clan (community/server) management
+   - Text and voice channel management
+   - Clan membership and role management
+   - Invite system and permissions
+   - Includes comprehensive unit tests (ClanServiceTest)
+
+5. **MessageService** (Port: 5107) | *C# / .NET*
+   - Real-time text messaging via SignalR Hub (`/messageHub`)
+   - Message persistence and history
+   - Message operations (create, edit, delete)
+   - Rate limiting (20 requests per window)
+   - Health checks and monitoring
+
+6. **PresenceService** | *C# / .NET*
+   - User online/offline status tracking
+   - Session management
+   - Clan activity synchronization
+   - Real-time presence updates
+
+7. **VoiceService** (Port: 5044) | *Node.js / TypeScript
+   - Voice channel orchestration
+   - LiveKit integration for WebRTC audio streaming
+   - Voice session management
+
+8. **VersionControlService** | *C# / .NET*
+   - Manages application versioning
+   - Deployment tracking and rollback support
+   - API versioning coordination
+
+#### Shared Library
+
+* **Shared.Contracts** | *C# / .NET*
+  - Shared DTOs and contracts across services
+  - Common interfaces and base classes
+  - Ensures consistency in inter-service communication
 
 ## ⚙️ Getting Started (Local Development)
 

@@ -17,29 +17,29 @@ public class PasswordValidationAttribute : ValidationAttribute
             errors.Add("Password must be at least 6 characters long.");
         }
 
-        // En az bir büyük harf
-        if (!Regex.IsMatch(password, @"[A-Z]"))
-        {
-            errors.Add("Password must contain at least one uppercase letter.");
-        }
+        // // En az bir büyük harf
+        // if (!Regex.IsMatch(password, @"[A-Z]"))
+        // {
+        //     errors.Add("Password must contain at least one uppercase letter.");
+        // }
 
-        // En az bir küçük harf
-        if (!Regex.IsMatch(password, @"[a-z]"))
-        {
-            errors.Add("Password must contain at least one lowercase letter.");
-        }
+        // // En az bir küçük harf
+        // if (!Regex.IsMatch(password, @"[a-z]"))
+        // {
+        //     errors.Add("Password must contain at least one lowercase letter.");
+        // }
 
-        // En az bir rakam
-        if (!Regex.IsMatch(password, @"\d"))
-        {
-            errors.Add("Password must contain at least one digit.");
-        }
+        // // En az bir rakam
+        // if (!Regex.IsMatch(password, @"\d"))
+        // {
+        //     errors.Add("Password must contain at least one digit.");
+        // }
 
-        // En az bir özel karakter
-        if (!Regex.IsMatch(password, @"[@$!%*?&]"))
-        {
-            errors.Add("Password must contain at least one special character (@$!%*?&).");
-        }
+        // // En az bir özel karakter
+        // if (!Regex.IsMatch(password, @"[@$!%*?&]"))
+        // {
+        //     errors.Add("Password must contain at least one special character (@$!%*?&).");
+        // }
 
         if (errors.Count > 0)
         {
