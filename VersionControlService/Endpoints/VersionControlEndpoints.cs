@@ -57,7 +57,7 @@ public static class VersionControlEndpoints
                     platforms[releaseArtifact.Target] = new PlatformInfo
                     {
                         Signature = releaseArtifact.Signature,
-                        Url = releaseArtifact.Url
+                        Url = UpdateArtifact.GetUpdateUrl(releaseArtifact)
                     };
                 }
 

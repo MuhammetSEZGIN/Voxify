@@ -63,7 +63,11 @@ public class VersionControlDbContext : DbContext
         });
 
         releaseBuilder.Property(r => r.PubDate)
-            .HasColumnType("TEXT"); // SQLite datetime
+            .HasColumnType("TEXT")
+            // SQLite drops DateTime.Kind. Tauri requires a UTC offset in pub_date.
+            .HasConversion(
+                date => date.Kind == DateTimeKind.Local ? date.ToUniversalTime() : date,
+                date => DateTime.SpecifyKind(date, DateTimeKind.Utc));
 
         releaseBuilder.Property(r => r.IsLatest)
             .HasDefaultValue(false);

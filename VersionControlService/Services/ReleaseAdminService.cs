@@ -73,8 +73,18 @@ public class ReleaseAdminService
             {
                 return $"{artifact.Target} icin gecerli bir http(s) indirme adresi gerekli";
             }
-        }
 
+            var signedName = UpdateArtifact.GetSignedFileName(artifact.Signature);
+            if (signedName == null)
+            {
+                return $"{artifact.Target} icin gecerli bir Tauri .sig dosyasi gerekli";
+            }
+
+            if (signedName != Uri.UnescapeDataString(uri.Segments[^1]))
+            {
+                return $"{artifact.Target} icin indirme adresi imzalanan dosyayla eslesmeli: {signedName}";
+            }
+        }
         var duplicateTarget = request.Artifacts
             .GroupBy(a => a.Target, StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault(g => g.Count() > 1);
