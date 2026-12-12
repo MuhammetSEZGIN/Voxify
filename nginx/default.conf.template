@@ -1,11 +1,3 @@
-# API sunucusu.
-#
-# Adres: app.${SERVER_DOMAIN}
-# Kok alan adi (${SERVER_DOMAIN}, www) Netlify'da barindirilir ve sertifikasini
-# Netlify yonetir; bu sunucuda sertifika/server blogu yoktur. Eski (<=1.4.0)
-# masaustu istemcilerin guncelleme alabilmesi icin Netlify tarafinda
-# /update/* -> app.${SERVER_DOMAIN} yonlendirmesi birakilmalidir.
-
 server {
     listen 80;
     server_name app.${SERVER_DOMAIN};
